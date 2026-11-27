@@ -1,66 +1,26 @@
-use std::fmt::Display;
-
 use yew::prelude::*;
 
 use crate::components::{
-    main_menu::{
-        MainMenu,
-        MainMenuMessage, //
-    },
+    JoinInfo,
+    main_menu::MainMenu,
     sprite_list::SpriteList,
     utils::ignored, //
 };
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub enum State {
-    MainMenu(MainMenu),
-    WaitingForSignalingServer,
+    #[default]
+    MainMenu,
+    WaitingForSignalingServer(JoinInfo),
     Lobby,
     Game,
     GameOver,
     SpriteList,
 }
-impl Display for State {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "{}",
-            match self {
-                Self::MainMenu(_) => "App::MainMenu",
-                Self::WaitingForSignalingServer => "App::WaitingForSignalingServer",
-                Self::Lobby => "App::Lobby",
-                Self::Game => "App::Game",
-                Self::GameOver => "App::GameOver",
-                Self::SpriteList => "App::SpriteList",
-            }
-        )
-    }
-}
-impl Default for State {
-    fn default() -> Self {
-        Self::MainMenu(MainMenu::default())
-    }
-}
 
+#[derive(Debug)]
 pub enum Message {
-    MainMenu(MainMenuMessage),
-}
-impl From<MainMenuMessage> for Message {
-    fn from(value: MainMenuMessage) -> Self {
-        Message::MainMenu(value)
-    }
-}
-// TODO: create and use macro if more `Message` variants.
-impl Display for Message {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "Message::({})",
-            match self {
-                Message::MainMenu(main_menu) => main_menu,
-            }
-        )
-    }
+    Join(JoinInfo),
 }
 
 #[derive(Default)]
@@ -76,18 +36,25 @@ impl Component for App {
     }
 
     fn update(&mut self, _ctx: &Context<Self>, msg: Self::Message) -> bool {
-        match (&mut self.state, msg) {
-            (State::MainMenu(main_menu), Message::MainMenu(message)) => {
-                // main_menu.update(message);
-            },
-            (app_state, msg) => ignored(app_state, &msg),
+        let next = match (&self.state, msg) {
+            // (State::MainMenu, Message::Join(info)) => Some(State::WaitingForSignalingServer(info)),
+            (State::MainMenu, Message::Join(_info)) => Some(State::SpriteList),
+            (state, msg) => {
+                ignored(state, &msg);
+                None
+            }
+        };
+        if let Some(state) = next {
+            self.state = state;
+            true
+        } else {
+            false
         }
-        false
     }
 
     fn view(&self, ctx: &Context<Self>) -> Html {
         match &self.state {
-            State::MainMenu(_main_menu) => html! { <MainMenu /> },
+            State::MainMenu => html! { <MainMenu on_join={ctx.link().callback(Message::Join)} /> },
             State::SpriteList => html! { <SpriteList /> },
             _ => todo!(),
         }

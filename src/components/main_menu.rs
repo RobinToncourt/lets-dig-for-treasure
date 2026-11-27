@@ -2,13 +2,18 @@ use std::fmt::Display;
 
 use yew::{
     AttrValue,
+    Callback,
     Component,
     Context,
-    Html, //
-    html,
+    Html,
+    Properties,
+    html, //
 };
 
-use crate::components::utils::text_input::TextInput;
+use crate::components::{
+    JoinInfo,
+    utils::text_input::TextInput, //
+};
 
 /// The sequence in signaling server URL that will be replaced by the lobby name.
 const LOBBY_NAME_REPLACER: &str = "<lobby_name>";
@@ -34,6 +39,11 @@ impl Display for MainMenuMessage {
     }
 }
 
+#[derive(PartialEq, Properties)]
+pub struct MainMenuProps {
+    pub on_join: Callback<JoinInfo>,
+}
+
 /// The opening menu where the player puts ils name and the lobby name.
 /// He can optionally change the signaling server URL.
 #[derive(Debug)]
@@ -55,13 +65,27 @@ impl Default for MainMenu {
 }
 impl Component for MainMenu {
     type Message = MainMenuMessage;
-    type Properties = ();
+    type Properties = MainMenuProps;
 
     fn create(_ctx: &Context<Self>) -> Self {
         Self::default()
     }
 
-    fn update(&mut self, _ctx: &Context<Self>, _msg: Self::Message) -> bool {
+    fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
+        match msg {
+            MainMenuMessage::SetNickname(v) => self.nickname = v,
+            MainMenuMessage::SetLobbyName(v) => self.lobby_name = v,
+            MainMenuMessage::SetSignalingServerUrl(v) => self.signaling_server_url = v,
+            MainMenuMessage::Join => {
+                ctx.props().on_join.emit(JoinInfo {
+                    nickname: self.nickname.clone(),
+                    lobby_name: self.lobby_name.clone(),
+                    signaling_server_url: self.signaling_server_url.clone(),
+                });
+                // App will switch screens, no render needed.
+                return false;
+            }
+        }
         true
     }
 

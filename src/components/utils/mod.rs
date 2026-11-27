@@ -10,5 +10,5 @@ use crate::components::app::{
 };
 
 pub fn ignored(state: &State, message: &Message) {
-    debug!("Ignore message({message}) in current state({state})");
+    debug!("Ignore message({message:?}) in current state({state:?})");
 }
