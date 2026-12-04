@@ -1,9 +1,10 @@
 use yew::AttrValue;
 
 pub mod app;
-pub mod main_menu;
-pub mod sprite_list;
-pub mod utils;
+mod lobby;
+mod main_menu;
+mod sprite_list;
+mod utils;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct JoinInfo {

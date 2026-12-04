@@ -16,6 +16,7 @@ pub use card::{
     Plunder,
     Treasure, //
 };
+pub use game::Game;
 
 /*
  * Imports.
@@ -255,7 +256,7 @@ fn excavation_pile_to_ambiguous_size(collection: &[Card]) -> AmbiguousSize {
 
 /// Represents the different actions the player can do.
 #[derive(Debug, PartialEq, Eq, Clone, Serialize, Deserialize)]
-enum Action {
+pub enum Action {
     /// Acknowledge to the game engine it can continue.
     Continue,
     /// The excavation pile to draw from.
@@ -279,7 +280,7 @@ enum Action {
  * Outcomes and errors.
  */
 
-type ActionResult = Result<Vec<Event>, ActionError>;
+pub type ActionResult = Result<Vec<Event>, ActionError>;
 
 /// The different events that can happen from a player `Action`.
 /// Those events are to be known by all players.
@@ -363,7 +364,7 @@ pub struct GameOver {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ActionError {
+pub enum ActionError {
     /// Tried to select an empty excavation pile.
     ExcavationPileIsEmpty(ExcavationPileNumber),
     /// The referred player does not exist.

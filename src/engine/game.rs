@@ -1,11 +1,20 @@
 use rand::SeedableRng;
-
 use rand_chacha::ChaCha8Rng;
 
 use crate::engine::{
+    Action,
+    ActionResult,
+    AmbiguousSize,
+    CardView,
+    GameOver,
+    LetsDigForTreasure,
     PerPile,
     Player,
     PlayerId,
+    PlayerNames,
+    PlayerView,
+    Prompt,
+    Score,
     card::Card, //
 };
 
@@ -61,31 +70,18 @@ pub struct Game {
     turn_number: usize,
     loto_ticket_collected_on_last_turn: bool,
 }
-// impl LetsDigForTreasure for Game {
-//     fn new(rng: [u8; 32], player_names: PlayerNames) -> Self {
-//         // TODO: create the deck, shuffle and split in 3.
-//         // TODO: add randomization to the splitting so each pile is of different size
-//         // todo: but close to same size.
-//         let players: Vec<Player> = player_names.0.into_iter().map(Player::new).collect();
-//         todo!()
-//     }
-//     fn get_active_player(&self) -> &Player {
-//         todo!()
-//     }
-//     fn get_remaining_excavation_pile(&self) -> RemainingExcavationPiles {
-//         RemainingExcavationPiles {
-//             first: !self.excavation_piles[0].is_empty(),
-//             second: !self.excavation_piles[1].is_empty(),
-//             third: !self.excavation_piles[2].is_empty(),
-//         }
-//     }
-//     fn do_player_action(&mut self, action: PlayerAction) -> LetsDigForTreasureResult {
-//         todo!()
-//     }
-// }
-impl Game {
-    pub fn new(seed: [u8; 32], players: Vec<Player>) -> Self {
-        let active_player = players[0].player_id();
+impl LetsDigForTreasure for Game {
+    fn new(seed: <ChaCha8Rng as SeedableRng>::Seed, player_names: PlayerNames) -> Self
+    where
+        Self: Sized,
+    {
+        let players: Vec<Player> = player_names
+            .0
+            .into_iter()
+            .enumerate()
+            .map(|(id, name)| Player::new(id, name))
+            .collect();
+        let active_player = players[0].id;
         Self {
             rng: ChaCha8Rng::from_seed(seed),
             players,
@@ -99,5 +95,41 @@ impl Game {
             turn_number: 0,
             loto_ticket_collected_on_last_turn: false,
         }
+    }
+
+    fn active_player(&self) -> PlayerView {
+        todo!()
+    }
+
+    fn players(&self) -> Vec<PlayerView> {
+        todo!()
+    }
+
+    fn collection(&self, player: PlayerId) -> Vec<CardView> {
+        todo!()
+    }
+
+    fn turn_dig_out_cards(&self) -> Vec<CardView> {
+        todo!()
+    }
+
+    fn excavation_pile_sizes(&self) -> PerPile<AmbiguousSize> {
+        todo!()
+    }
+
+    fn pending(&self) -> Option<Prompt> {
+        todo!()
+    }
+
+    fn do_player_action(&mut self, action: Action) -> ActionResult {
+        todo!()
+    }
+
+    fn game_result(&self) -> Option<GameOver> {
+        todo!()
+    }
+
+    fn scores(&self) -> Vec<Score> {
+        todo!()
     }
 }

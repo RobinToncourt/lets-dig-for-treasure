@@ -9,18 +9,23 @@ use crate::components::{
 
 #[derive(Debug, Default)]
 pub enum State {
+    /// The entry state of the app.
     #[default]
     MainMenu,
-    WaitingForSignalingServer(JoinInfo),
+    /// The screen to wait for others to connect.
     Lobby,
+    /// The game.
     Game,
+    /// The score screen.
     GameOver,
+    /// Used to debug the cards' sprite.
     SpriteList,
 }
 
 #[derive(Debug)]
 pub enum Message {
     Join(JoinInfo),
+    Session(()),
 }
 
 #[derive(Default)]
@@ -35,16 +40,9 @@ impl Component for App {
         Self::default()
     }
 
-    fn update(&mut self, _ctx: &Context<Self>, msg: Self::Message) -> bool {
-        let next = match (&self.state, msg) {
-            // (State::MainMenu, Message::Join(info)) => Some(State::WaitingForSignalingServer(info)),
-            (State::MainMenu, Message::Join(_info)) => Some(State::SpriteList),
-            (state, msg) => {
-                ignored(state, &msg);
-                None
-            }
-        };
-        if let Some(state) = next {
+    fn update(&mut self, ctx: &Context<Self>, msg: Self::Message) -> bool {
+        let next_state = self.on_message_received(ctx, msg);
+        if let Some(state) = next_state {
             self.state = state;
             true
         } else {
@@ -57,6 +55,29 @@ impl Component for App {
             State::MainMenu => html! { <MainMenu on_join={ctx.link().callback(Message::Join)} /> },
             State::SpriteList => html! { <SpriteList /> },
             _ => todo!(),
+        }
+    }
+}
+
+impl App {
+    fn on_message_received(&mut self, ctx: &Context<Self>, message: Message) -> Option<State> {
+        match (&self.state, message) {
+            (State::MainMenu, Message::Join(info)) => {
+                let JoinInfo {
+                    nickname,
+                    lobby_name,
+                    signaling_server_url,
+                } = info;
+
+                // TODO: create session.
+                let session_callback = ctx.link().callback(Message::Session);
+
+                Some(State::SpriteList)
+            }
+            (state, msg) => {
+                ignored(state, &msg);
+                None
+            }
         }
     }
 }
