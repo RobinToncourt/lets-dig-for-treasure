@@ -5,18 +5,12 @@ use yew::{
 };
 use yew_autoprops::autoprops;
 
-use wasm_bindgen::{
-    JsCast,
-    UnwrapThrowExt, //
-};
+use log::debug;
 
 use web_sys::{
-    Event,
     HtmlInputElement,
     InputEvent, //
 };
-
-use log::debug;
 
 /// Controlled text input component.
 #[autoprops]
@@ -28,7 +22,7 @@ pub fn TextInput(
     on_change: Callback<AttrValue>,
 ) -> Html {
     let oninput = Callback::from(move |input_event: InputEvent| {
-        on_change.emit(get_value_from_input_event(input_event));
+        on_change.emit(get_value_from_input_event(&input_event));
     });
 
     html! {
@@ -42,10 +36,8 @@ pub fn TextInput(
     }
 }
 
-fn get_value_from_input_event(e: InputEvent) -> AttrValue {
-    let event: Event = e.dyn_into().unwrap_throw();
-    let event_target = event.target().unwrap_throw();
-    let target: HtmlInputElement = event_target.dyn_into().unwrap_throw();
-    debug!("target: {}", target.value());
-    target.value().into()
+fn get_value_from_input_event(e: &InputEvent) -> AttrValue {
+    let target = e.target_unchecked_into::<HtmlInputElement>().value();
+    debug!("target: {target}");
+    target.into()
 }
