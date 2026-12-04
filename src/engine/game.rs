@@ -13,6 +13,7 @@ use crate::engine::{
  * Game stage.
  */
 
+#[derive(Debug)]
 enum DrawingStage {
     /// The game requires the player to draw at this stage.
     FirstDrawCard,
@@ -24,6 +25,7 @@ enum DrawingStage {
     UseDog,
 }
 
+#[derive(Debug)]
 enum CollectStage {
     /// The player has to select another player.
     SelectAnotherPlayer,
@@ -34,6 +36,7 @@ enum CollectStage {
 }
 
 /// Indicate in which stage the game and is waiting for a `PlayerAction` to advance.
+#[derive(Debug)]
 enum Stage {
     /// The drawing stage.
     Drawing(DrawingStage),
@@ -45,6 +48,7 @@ enum Stage {
 
 type ExcavationPile = Vec<Card>;
 
+#[derive(Debug)]
 pub struct Game {
     rng: ChaCha8Rng,
     players: Vec<Player>,

@@ -40,16 +40,19 @@ use serde::{
     Serialize, //
 };
 
-use crate::engine::card::{
-    Card, //
+use crate::{
+    constants::{
+        MAX_PLAYERS,
+        MIN_PLAYERS, //
+    },
+    engine::card::{
+        Card, //
+    },
 };
 
 /*
  * Types.
  */
-
-pub const MIN_PLAYERS: usize = 2;
-pub const MAX_PLAYERS: usize = 5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PlayerNumberError {
@@ -72,7 +75,7 @@ impl std::fmt::Display for PlayerNumberError {
     }
 }
 
-struct PlayerNames(Vec<String>);
+pub struct PlayerNames(Vec<String>);
 impl PlayerNames {
     fn new(player_names: Vec<String>) -> Result<Self, PlayerNumberError> {
         if player_names.len() < MIN_PLAYERS {
@@ -395,10 +398,12 @@ impl std::fmt::Display for ActionError {
  */
 
 /// Methods to interact with the game.
-trait LetsDigForTreasure {
+pub trait LetsDigForTreasure {
     /// Create a new game.
     /// rng: used to randomize the game.
-    fn new(seed: <ChaCha8Rng as SeedableRng>::Seed, player_names: PlayerNames) -> Self;
+    fn new(seed: <ChaCha8Rng as SeedableRng>::Seed, player_names: PlayerNames) -> Self
+    where
+        Self: Sized;
 
     /// Return the active player.
     fn active_player(&self) -> PlayerView;
